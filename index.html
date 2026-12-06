@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Splendor Duel Match Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <div class="brand"><span class="pips" aria-hidden="true"><span style="background:var(--gem-white)"></span><span style="background:var(--gem-blue)"></span><span style="background:var(--gem-green)"></span><span style="background:var(--gem-red)"></span><span style="background:var(--gem-black)"></span></span>Kitchen Table Splendor Duel</div>
+    <nav aria-label="Sections">
+      <a href="/" data-server hidden>← Game Night home</a>
+      <a href="#log">Log a match</a>
+      <a href="#record">Record</a>
+      <a href="#history">History</a>
+      <a href="#rules">Rules</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Who's playing (shown until two names are set) -->
+  <section id="setup" class="setup hidden" style="border-top:0">
+    <div>
+      <div class="eyebrow">Match log</div>
+      <h2>Who's dueling?</h2>
+    </div>
+    <div class="field"><label for="p0">Player 1</label><input type="text" id="p0" maxlength="20" autocomplete="off"></div>
+    <div class="field"><label for="p1">Player 2</label><input type="text" id="p1" maxlength="20" autocomplete="off"></div>
+    <p class="err" id="setupErr"></p>
+    <div class="row"><button class="btn primary" id="savePlayers" type="button">Start the log</button><button class="btn hidden" id="cancelPlayers" type="button">Cancel</button></div>
+  </section>
+
+  <div id="main" class="hidden">
+    <!-- Hero: the head-to-head score -->
+    <section class="hero" style="border-top:0">
+      <div>
+        <div class="eyebrow" id="heroEyebrow">Head to head</div>
+        <h1 id="headline">All square</h1>
+        <p id="subline"></p>
+      </div>
+      <div class="cardstack">
+        <div class="ghost g1" style="background:var(--gem-red)"></div><div class="ghost g2" style="background:var(--gem-blue)"></div>
+        <div class="bigcard" id="bigcard" style="--champ:var(--ink)">
+          <span class="corner tl">♦</span>
+          <div class="center long" id="bigScore">0–0</div>
+          <div class="ribbon" id="ribbon">Splendor Duel</div>
+          <span class="corner br">♦</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Log a match -->
+    <section id="log">
+      <div class="sechead">
+        <h2>Log a match</h2>
+        <p>Tap who won and how. Everything else is optional.</p>
+      </div>
+      <form class="logform panel" id="logForm" novalidate>
+        <div class="field"><span class="flabel">Who won?</span><div class="seg" id="winPick"></div></div>
+        <div class="field"><span class="flabel">How?</span>
+          <div class="seg" id="howPick">
+            <button type="button" class="toggle" data-how="points" style="--c:var(--blue)">20 prestige</button>
+            <button type="button" class="toggle" data-how="crowns" style="--c:var(--yellow-ink)">10 crowns</button>
+            <button type="button" class="toggle" data-how="color" style="--c:var(--green)">10 in one color</button>
+          </div>
+        </div>
+        <div class="field hidden" id="colorField"><span class="flabel">Which color?</span><div class="gems" id="colorPick"></div></div>
+        <div class="field"><span class="flabel">Who went first?</span><div class="seg" id="firstPick"></div></div>
+        <details class="extras" id="extras">
+          <summary>Final prestige and crowns (optional)</summary>
+          <div class="extragrid" id="extraGrid"></div>
+        </details>
+        <p class="err" id="logErr"></p>
+        <div class="row"><button class="btn primary" type="submit">Save match</button><span class="muted" id="syncStatus"></span></div>
+      </form>
+    </section>
+
+    <!-- Record -->
+    <section id="record">
+      <div class="sechead">
+        <h2>The record</h2>
+        <p id="recordNote">Wins between the two current players.</p>
+      </div>
+      <div class="podium two" id="recordCards"></div>
+      <div class="awards" id="facts" style="margin-top:16px"></div>
+    </section>
+
+    <!-- History -->
+    <section id="history">
+      <div class="sechead">
+        <h2>Every match</h2>
+        <p>Newest first. Tap ✕ to remove a match logged by mistake.</p>
+      </div>
+      <ul class="pastlist matchlist" id="matchList"></ul>
+      <p class="empty" id="matchEmpty">No matches logged yet.</p>
+      <div class="links">
+        <button class="btn" id="csvBtn" type="button">Download CSV</button>
+        <a class="btn" href="/" data-server hidden>All saved games</a>
+        <button class="btn" id="changePlayers" type="button">Change players</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Rules -->
+  <section id="rules">
+    <div class="sechead">
+      <h2>League rules</h2>
+      <p>The quick version for a game night refresher.</p>
+    </div>
+    <div class="rules">
+      <div>
+        <h3>Setup</h3>
+        <ul>
+          <li>Pick the first player at random. The other player takes 1 privilege scroll.</li>
+          <li>Fill the board from the bag, and lay out the three card levels and the royal cards.</li>
+        </ul>
+        <h3 style="margin-top:22px">Your turn</h3>
+        <ul>
+          <li><strong>Optional first:</strong> spend privileges to take one token each (not gold), and/or refill the board. Refilling gives your opponent a privilege.</li>
+          <li><strong>Then one action:</strong> take up to 3 tokens in a straight line (no gold), reserve a card and take 1 gold, or buy a card.</li>
+          <li>Taking 3 of one color, or both pearls, gives your opponent a privilege.</li>
+          <li>Hold at most 10 tokens at the end of your turn.</li>
+          <li>Reach 3 crowns, then 6, and you take a royal card each time.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>How to win</h3>
+        <table class="scoretable">
+          <tbody>
+            <tr><td>Prestige points in total</td><td>20</td></tr>
+            <tr><td>Crowns</td><td>10</td></tr>
+            <tr><td>Prestige points in one color</td><td>10</td></tr>
+          </tbody>
+        </table>
+        <ul>
+          <li>Check at the end of your turn. Hit any one and you win on the spot.</li>
+          <li>A wild card counts as the color of the cards it's grouped with.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">The official match log of the Kitchen Table Splendor Duel league. A family project, not affiliated with Space Cowboys, which owns the Splendor name.</div>
+</footer>
+
+<div class="dialog hidden" id="confirmDlg" role="dialog" aria-modal="true" aria-labelledby="confirmText">
+  <div class="panel">
+    <p id="confirmText" style="margin:0;font-weight:700"></p>
+    <div class="row"><button class="btn primary" id="confirmYes" type="button">Yes</button><button class="btn" id="confirmNo" type="button">Cancel</button></div>
+  </div>
+</div>
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
